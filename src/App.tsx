@@ -28,16 +28,25 @@ function App() {
     return () => listener.subscription.unsubscribe()
   }, [])
 
-  useEffect(() => {
-    // ask the api for the specimens when the page loads
-    fetch(`${API_URL}/specimens`)
+    useEffect(() => {
+    // no login, no specimens
+    if (!session) {
+      setSpecimens(null)
+      setError('')
+      return
+    }
+
+    // send the token so the api knows who is asking
+    fetch(`${API_URL}/specimens`, {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    })
       .then((res) => {
         if (!res.ok) throw new Error(`api said ${res.status}`)
         return res.json()
       })
       .then((data) => setSpecimens(data))
       .catch((err) => setError(err.message))
-  }, [])
+  }, [session])
 
   async function handleLogOut() {
     await supabase.auth.signOut()
@@ -55,7 +64,11 @@ function App() {
         <AuthForm />
       )}
       {error && <p>Something went wrong: {error}</p>}
-      <pre>{JSON.stringify(specimens, null, 2)}</pre>
+            {session ? (
+        <pre>{JSON.stringify(specimens, null, 2)}</pre>
+      ) : (
+        <p>Log in to see your specimens.</p>
+      )}
     </div>
   )
 }
