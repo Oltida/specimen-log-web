@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# Specimen Log (web)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A React site for logging specimens like plants, insects, birds and fungi. You sign up, log in, and add and see your own specimens. Everyone only sees their own data.
 
-Currently, two official plugins are available:
+- Live site: https://specimen-log-web.vercel.app
+- Live API: https://specimen-log-api-p5.vercel.app
+- API repo: https://github.com/Oltida/specimen-log-api-p5
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Reading is **private**: a logged-in user only sees their own specimens.
 
-## React Compiler
+## How it works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Sign up, log in and log out use Supabase Auth (email and password) with supabase-js and the publishable key.
+- The saved session is restored on load with `getSession()` and kept in sync with `onAuthStateChange()`, so a refresh keeps you logged in.
+- The specimens and the add form only show when logged in.
+- The site sends `Authorization: Bearer <token>` with every API request. The API checks the token and the database (Row Level Security) decides which rows a user can touch.
 
-## Expanding the Oxlint configuration
+## Run it locally
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+1. Start the API first (see the API repo's README), it runs on http://localhost:3000
+2. `npm install`
+3. Copy `.env.example` to `.env` and fill in the values
+4. `npm run dev` (runs on http://localhost:5173)
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+## Environment variables (names only)
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- `VITE_API_URL` (the API address, no slash at the end)
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+These get built into the site's JavaScript, so only public values go here. The Supabase secret key lives only on the API.
+
+## Track
+
+Track A (Row Level Security). The details are in the API repo's README.
