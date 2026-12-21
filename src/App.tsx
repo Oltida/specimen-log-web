@@ -1,3 +1,4 @@
+import AuthForm from './AuthForm'
 import { useEffect, useState } from 'react'
 
 // reading the api address from the .env file
@@ -21,6 +22,7 @@ function App() {
   return (
     <div>
       <h1>Specimen Log</h1>
+      <AuthForm />
       {error && <p>Something went wrong: {error}</p>}
       <pre>{JSON.stringify(specimens, null, 2)}</pre>
     </div>
